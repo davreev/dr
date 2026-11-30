@@ -10,6 +10,7 @@
 #include <dr/math_types.hpp>
 #include <dr/num_traits.hpp>
 #include <dr/num_types.hpp>
+#include <dr/shim/omp.hpp>
 #include <dr/span.hpp>
 #include <dr/sparse_linalg_types.hpp>
 
@@ -187,7 +188,7 @@ void eval_gradient(
 
     if (num_threads > 1)
     {
-#pragma omp parallel for num_threads(num_threads) schedule(static)
+        DR_OMP(parallel for num_threads(num_threads) schedule(static))
         for (isize f = 0; f < face_vertices.size(); ++f)
             loop_body(f);
     }
@@ -227,7 +228,7 @@ void eval_jacobian(
 
     if (num_threads > 1)
     {
-#pragma omp parallel for num_threads(num_threads) schedule(static)
+        DR_OMP(parallel for num_threads(num_threads) schedule(static))
         for (isize f = 0; f < face_vertices.size(); ++f)
             loop_body(f);
     }

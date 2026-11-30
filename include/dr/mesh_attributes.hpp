@@ -12,6 +12,7 @@
 #include <dr/math_types.hpp>
 #include <dr/num_traits.hpp>
 #include <dr/num_types.hpp>
+#include <dr/shim/omp.hpp>
 #include <dr/span.hpp>
 
 namespace dr
@@ -133,7 +134,7 @@ void face_vector_areas(
 
     if (num_threads > 1)
     {
-#pragma omp parallel for num_threads(num_threads) schedule(static)
+        DR_OMP(parallel for num_threads(num_threads) schedule(static))
         for (isize f = 0; f < face_vertices.size(); ++f)
             loop_body(f);
     }
@@ -354,7 +355,7 @@ Value interpolate_mean_value(EvalFace&& eval_face, isize const num_faces, isize 
     {
         bool done = false;
 
-#pragma omp parallel num_threads(num_threads)
+        DR_OMP(parallel num_threads(num_threads))
         {
             struct
             {
@@ -363,14 +364,14 @@ Value interpolate_mean_value(EvalFace&& eval_face, isize const num_faces, isize 
                 bool done = false;
             } local;
 
-#pragma omp for schedule(static)
+            DR_OMP(for schedule(static))
             for (isize i = 0; i < num_faces; ++i)
             {
                 if (!local.done)
                     local.done = eval_face(i, local.sum, local.weight_sum);
             }
 
-#pragma omp critical
+            DR_OMP(critical)
             {
                 if (!done)
                 {
