@@ -21,6 +21,7 @@ add_executable(
     mesh_repair_tests.cpp
     mesh_utils_tests.cpp
     meta_tests.cpp
+    omp_shim_tests.cpp
     random_tests.cpp
     result_tests.cpp
     sliced_array_tests.cpp
